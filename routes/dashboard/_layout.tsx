@@ -1,0 +1,24 @@
+import { define } from "../../utils.ts";
+import { Sidebar } from "../../islands/Sidebar.tsx";
+import { ProfileDropdown } from "../../islands/ProfileDropdown.tsx";
+
+export default define.layout(({ Component, url }) => {
+  return (
+    <div class="flex min-h-screen bg-[#F8F9FB]">
+      <Sidebar currentPath={url.pathname} />
+      <div class="flex-1 min-h-screen overflow-x-hidden overflow-y-auto">
+        <header class="sticky top-0 z-30 flex h-16 items-center justify-between border-b border-ink/10 bg-background/80 px-6 backdrop-blur-xl lg:px-8">
+          <div>
+            <h1 class="font-display text-lg font-semibold text-ink lg:text-xl" />
+          </div>
+          <div class="flex items-center gap-3">
+            <ProfileDropdown />
+          </div>
+        </header>
+        <main class="px-6 pb-12 pt-8 lg:px-8">
+          <Component />
+        </main>
+      </div>
+    </div>
+  );
+});
