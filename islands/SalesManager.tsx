@@ -137,7 +137,7 @@ export default function SalesManager() {
         </button>
       </div>
 
-      <div class="grid gap-4 sm:grid-cols-3">
+      <div class="grid grid-cols-2 gap-3 sm:grid-cols-3">
         <div class="rounded-2xl border border-ink/5 bg-background p-5 shadow-sm">
           <span class="grid h-11 w-11 place-items-center rounded-xl bg-green/10 text-green">
             <Icon path={Icons.dollar} size={20} />
@@ -145,7 +145,7 @@ export default function SalesManager() {
           <p class="mt-4 text-xs font-medium text-muted-foreground">
             {t("sales.summary")}
           </p>
-          <p class="mt-1 font-display text-2xl font-semibold text-ink">
+          <p class="mt-1 font-display text-sm font-semibold text-ink md:text-2xl">
             {formatBDT(stats.totalRevenue)}
           </p>
         </div>
@@ -156,7 +156,7 @@ export default function SalesManager() {
           <p class="mt-4 text-xs font-medium text-muted-foreground">
             {t("dashboard.monthlyProfit")}
           </p>
-          <p class="mt-1 font-display text-2xl font-semibold text-ink">
+          <p class="mt-1 font-display text-sm font-semibold text-ink md:text-2xl">
             {formatBDT(stats.totalProfit)}
           </p>
         </div>
@@ -167,7 +167,7 @@ export default function SalesManager() {
           <p class="mt-4 text-xs font-medium text-muted-foreground">
             {t("purchase.title")}
           </p>
-          <p class="mt-1 font-display text-2xl font-semibold text-ink">
+          <p class="mt-1 font-display text-sm font-semibold text-ink md:text-2xl">
             {stats.totalOrders}
           </p>
         </div>
@@ -175,7 +175,7 @@ export default function SalesManager() {
 
       <div class="mt-8 overflow-hidden rounded-2xl border border-ink/5 bg-background shadow-sm">
         <div class="overflow-x-auto">
-          <table class="w-full text-left text-sm">
+          <table class="w-full text-left text-xs md:text-sm">
             <thead>
               <tr class="border-b border-ink/5 bg-[#F8F9FB] text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">
                 <th class="w-12 px-4 py-3.5 font-medium">{t("common.slNo")}</th>

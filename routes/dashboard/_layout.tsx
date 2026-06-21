@@ -17,7 +17,7 @@ export default define.layout(({ Component, url, state }) => {
             <ProfileDropdown />
           </div>
         </header>
-        <main class="px-6 pb-12 pt-8 lg:px-8">
+        <main class="px-4 pb-24 pt-6 lg:px-8 lg:pb-12">
           <Component />
         </main>
       </div>

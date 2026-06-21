@@ -197,7 +197,7 @@ export default function InventoryManager() {
         </div>
       )}
 
-      <div class="grid gap-4 sm:grid-cols-2 xl:grid-cols-5">
+      <div class="grid grid-cols-2 gap-3 sm:grid-cols-3 xl:grid-cols-5">
         <div class="rounded-2xl border border-ink/5 bg-background p-5 shadow-sm">
           <span class="grid h-11 w-11 place-items-center rounded-xl bg-blue-50 text-blue-500">
             <Icon path={Icons.package} size={20} />
@@ -205,7 +205,7 @@ export default function InventoryManager() {
           <p class="mt-4 text-xs font-medium text-muted-foreground">
             {t("dashboard.totalProducts")}
           </p>
-          <p class="mt-1 font-display text-2xl font-semibold text-ink">
+          <p class="mt-1 font-display text-sm font-semibold text-ink md:text-2xl">
             {stats.total}
           </p>
         </div>
@@ -216,7 +216,7 @@ export default function InventoryManager() {
           <p class="mt-4 text-xs font-medium text-muted-foreground">
             {t("inventory.currentStock")}
           </p>
-          <p class="mt-1 font-display text-2xl font-semibold text-ink">
+          <p class="mt-1 font-display text-sm font-semibold text-ink md:text-2xl">
             {stats.inStock}
           </p>
         </div>
@@ -227,7 +227,7 @@ export default function InventoryManager() {
           <p class="mt-4 text-xs font-medium text-muted-foreground">
             {t("inventory.lowStock")}
           </p>
-          <p class="mt-1 font-display text-2xl font-semibold text-ink">
+          <p class="mt-1 font-display text-sm font-semibold text-ink md:text-2xl">
             {stats.lowStock}
           </p>
         </div>
@@ -238,7 +238,7 @@ export default function InventoryManager() {
           <p class="mt-4 text-xs font-medium text-muted-foreground">
             {t("inventory.outOfStock")}
           </p>
-          <p class="mt-1 font-display text-2xl font-semibold text-ink">
+          <p class="mt-1 font-display text-sm font-semibold text-ink md:text-2xl">
             {stats.outOfStock}
           </p>
         </div>
@@ -249,7 +249,7 @@ export default function InventoryManager() {
           <p class="mt-4 text-xs font-medium text-muted-foreground">
             {t("common.stockValue")}
           </p>
-          <p class="mt-1 font-display text-2xl font-semibold text-ink">
+          <p class="mt-1 font-display text-sm font-semibold text-ink md:text-2xl">
             {formatBDT(stats.totalValue)}
           </p>
         </div>
@@ -274,7 +274,7 @@ export default function InventoryManager() {
 
       <div class="mt-4 overflow-hidden rounded-2xl border border-ink/5 bg-background shadow-sm">
         <div class="overflow-x-auto">
-          <table class="w-full text-left text-sm">
+          <table class="w-full text-left text-xs md:text-sm">
             <thead>
               <tr class="border-b border-ink/5 bg-[#F8F9FB] text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">
                 <th class="w-12 px-4 py-3.5 font-medium">{t("common.slNo")}</th>

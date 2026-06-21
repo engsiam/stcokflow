@@ -126,7 +126,7 @@ export default function ProductsManager() {
 
       <div class="overflow-hidden rounded-2xl border border-ink/5 bg-background shadow-sm">
         <div class="overflow-x-auto">
-          <table class="w-full text-left text-sm">
+          <table class="w-full text-left text-xs md:text-sm">
             <thead>
               <tr class="border-b border-ink/5 bg-[#F8F9FB] text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">
                 <th class="w-12 px-4 py-3.5 font-medium">{t("common.slNo")}</th>

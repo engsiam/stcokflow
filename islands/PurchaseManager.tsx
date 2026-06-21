@@ -123,7 +123,7 @@ export default function PurchaseManager() {
 
       <div class="overflow-hidden rounded-2xl border border-ink/5 bg-background shadow-sm">
         <div class="overflow-x-auto">
-          <table class="w-full text-left text-sm">
+          <table class="w-full text-left text-xs md:text-sm">
             <thead>
               <tr class="border-b border-ink/5 bg-[#F8F9FB] text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">
                 <th class="w-12 px-4 py-3.5 font-medium">{t("common.slNo")}</th>
@@ -194,7 +194,7 @@ export default function PurchaseManager() {
         title={editing ? t("purchase.editOrder") : t("purchase.newOrder")}
         size="xl"
       >
-        <div class="grid gap-4 sm:grid-cols-3">
+        <div class="grid grid-cols-2 gap-3 sm:grid-cols-3">
           <div>
             <label class="mb-1 block text-xs font-medium text-muted-foreground">
               {t("common.orderNumber")}

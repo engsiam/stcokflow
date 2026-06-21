@@ -9,39 +9,46 @@ import {
 import { getSalesSummary, sales } from "../../data/sales.ts";
 import { purchases } from "../../data/purchases.ts";
 import { customers } from "../../data/customers.ts";
+import { suppliers } from "../../data/suppliers.ts";
+import { expenses } from "../../data/expenses.ts";
 import type { JSX } from "preact";
 
 function StatCard(
-  { icon, label, value, sub }: {
+  { icon, label, value, sub, color, href }: {
     icon: string;
     label: string;
     value: string;
-    sub?: { text: string; up: boolean };
+    sub?: string;
+    color?: string;
+    href?: string;
   },
 ) {
+  const iconBg = color ? `${color}/10 ${color}` : "bg-green/10 text-green";
+  const Tag = href ? "a" : "div";
   return (
-    <div class="group relative overflow-hidden rounded-2xl border border-ink/5 bg-background p-5 shadow-sm transition-all duration-300 hover:-translate-y-0.5 hover:shadow-md">
+    <Tag
+      {...(href ? { href } : {})}
+      class={`block rounded-2xl border border-ink/5 bg-background p-5 shadow-sm transition-all duration-300 hover:-translate-y-0.5 hover:shadow-md ${
+        href ? "cursor-pointer" : ""
+      }`}
+    >
       <div class="flex items-start justify-between">
-        <span class="grid h-11 w-11 place-items-center rounded-xl bg-green/10 text-green">
+        <span
+          class={`grid h-11 w-11 place-items-center rounded-xl ${iconBg}`}
+        >
           <Icon path={icon} size={20} />
         </span>
         {sub && (
-          <span
-            class={`inline-flex items-center gap-0.5 rounded-full px-2 py-0.5 text-[11px] font-semibold ${
-              sub.up ? "bg-green/10 text-green" : "bg-rose-50 text-rose-600"
-            }`}
-          >
-            <Icon
-              path={sub.up ? Icons.arrowUpRight : Icons.arrowDownRight}
-              size={12}
-            />
-            {sub.text}
+          <span class="text-[11px] font-semibold text-muted-foreground">
+            {sub}
           </span>
         )}
       </div>
       <p class="mt-4 text-xs font-medium text-muted-foreground">{label}</p>
-      <p class="mt-1 font-display text-2xl font-semibold text-ink">{value}</p>
-    </div>
+      <p class="mt-1 font-display text-sm font-semibold text-ink md:text-2xl">
+        {value}
+      </p>
+    </Tag>
   );
 }
 
@@ -53,26 +60,35 @@ function tableHead(label: string, hidden?: string): JSX.Element {
 }
 
 export default function DashboardOverview() {
-  const totalProducts = products.length;
-  const totalStockValue = products.reduce(
-    (s, p) => s + p.costPrice * p.stockQuantity,
+  const today = new Date().toISOString().slice(0, 10);
+  const { totalRevenue } = getSalesSummary();
+
+  const todaySales = sales
+    .filter((s) => s.soldAt === today)
+    .reduce((s, x) => s + x.totalAmount, 0);
+  const todayProfit = sales
+    .filter((s) => s.soldAt === today)
+    .reduce((s, x) => s + x.profit, 0);
+
+  const totalCustomerDue = customers.reduce((s, c) => s + c.dueAmount, 0);
+  const totalSupplierDue = suppliers.reduce(
+    (s, sup) => s + sup.outstandingPayment,
     0,
   );
-  const { totalRevenue, totalProfit } = getSalesSummary();
-  const totalCustomers = customers.length;
+
+  const totalExpenses = expenses.reduce((s, e) => s + e.amount, 0);
+  const totalPurchases = purchases.reduce((s, p) => s + p.totalCost, 0);
+  const cashBalance = totalRevenue - totalPurchases - totalExpenses;
+
   const lowStock = lowStockProducts;
   const outOfStock = outOfStockProducts;
 
-  const recentSales = [...sales].sort((a, b) =>
-    new Date(b.soldAt).getTime() - new Date(a.soldAt).getTime()
-  ).slice(0, 5);
-  const recentPurchases = [...purchases].sort((a, b) =>
-    new Date(b.orderedAt).getTime() - new Date(a.orderedAt).getTime()
-  ).slice(0, 5);
-
-  const topSelling = [...products].sort((a, b) =>
-    b.stockQuantity - a.stockQuantity
-  ).slice(0, 5);
+  const recentSales = [...sales]
+    .sort((a, b) => new Date(b.soldAt).getTime() - new Date(a.soldAt).getTime())
+    .slice(0, 5);
+  const recentExpenses = [...expenses]
+    .sort((a, b) => new Date(b.date).getTime() - new Date(a.date).getTime())
+    .slice(0, 5);
 
   return (
     <>
@@ -84,6 +100,33 @@ export default function DashboardOverview() {
           <p class="text-xs text-muted-foreground">{t("common.overview")}</p>
         </div>
       </div>
+
+      {lowStock.length + outOfStock.length > 0 && (
+        <div class="mb-6 rounded-2xl border border-gold/20 bg-gold/5 p-4 shadow-sm">
+          <div class="flex items-center gap-2.5">
+            <span class="grid h-8 w-8 place-items-center rounded-lg bg-gold/10 text-gold">
+              <Icon path={Icons.alertTriangle} size={18} />
+            </span>
+            <div>
+              <h3 class="text-sm font-semibold text-ink">
+                {t("dashboard.lowStockAlert")}
+              </h3>
+              <p class="text-xs text-muted-foreground">
+                {lowStock.length + outOfStock.length} {t("product.title")} —
+                {" "}
+                {lowStock.length} {t("inventory.lowStock").toLowerCase()},{" "}
+                {outOfStock.length} {t("inventory.outOfStock").toLowerCase()}
+              </p>
+            </div>
+            <a
+              href="/dashboard/inventory"
+              class="ml-auto inline-flex h-8 items-center rounded-xl bg-green px-3.5 text-[11px] font-bold text-white transition hover:bg-green/90"
+            >
+              {t("common.inventoryShort")}
+            </a>
+          </div>
+        </div>
+      )}
 
       <div class="mb-6">
         <h2 class="mb-3 font-display text-base font-semibold text-ink">
@@ -141,11 +184,11 @@ export default function DashboardOverview() {
               href: "/dashboard/inventory",
             },
             {
-              icon: Icons.settings,
-              label: t("common.settingsShort"),
-              color: "text-blue-500",
-              bg: "bg-blue-50",
-              href: "/dashboard/settings",
+              icon: Icons.expenses,
+              label: t("nav.expenses"),
+              color: "text-purple-500",
+              bg: "bg-purple-50",
+              href: "/dashboard/expenses",
             },
           ].map(({ icon, label, color, bg, href }) => (
             <a
@@ -164,85 +207,51 @@ export default function DashboardOverview() {
         </div>
       </div>
 
-      <div class="grid gap-4 sm:grid-cols-2 xl:grid-cols-5">
-        <StatCard
-          icon={Icons.products}
-          label={t("dashboard.totalProducts")}
-          value={formatNumber(totalProducts)}
-        />
-        <StatCard
-          icon={Icons.inventory}
-          label={t("dashboard.totalStockValue")}
-          value={formatBDT(totalStockValue)}
-        />
+      <div class="grid grid-cols-2 gap-3 sm:grid-cols-3 xl:grid-cols-6">
         <StatCard
           icon={Icons.sales}
-          label={t("dashboard.monthlySales")}
-          value={formatBDT(totalRevenue)}
-          sub={{ text: "+18.3%", up: true }}
+          label={t("dashboard.todaySales")}
+          value={formatBDT(todaySales)}
+          color="text-green"
+          href="/dashboard/sales"
         />
         <StatCard
           icon={Icons.trendsUp}
-          label={t("dashboard.monthlyProfit")}
-          value={formatBDT(totalProfit)}
-          sub={{ text: "+12.5%", up: true }}
+          label={t("dashboard.todayProfit")}
+          value={formatBDT(todayProfit)}
+          color="text-green"
+          href="/dashboard/reports"
         />
         <StatCard
-          icon={Icons.users}
-          label={t("dashboard.totalCustomers")}
-          value={formatNumber(totalCustomers)}
-          sub={{ text: "+8.2%", up: true }}
+          icon={Icons.dollar}
+          label={t("dashboard.cashBalance")}
+          value={formatBDT(cashBalance)}
+          color={cashBalance >= 0 ? "text-green" : "text-rose-600"}
+        />
+        <StatCard
+          icon={Icons.customers}
+          label={t("dashboard.customerDue")}
+          value={formatBDT(totalCustomerDue)}
+          color={totalCustomerDue > 0 ? "text-rose-600" : "text-green"}
+          href="/dashboard/customers"
+        />
+        <StatCard
+          icon={Icons.suppliers}
+          label={t("dashboard.supplierDue")}
+          value={formatBDT(totalSupplierDue)}
+          color={totalSupplierDue > 0 ? "text-gold" : "text-green"}
+          href="/dashboard/suppliers"
+        />
+        <StatCard
+          icon={Icons.alertTriangle}
+          label={t("inventory.lowStock")}
+          value={formatNumber(lowStock.length + outOfStock.length)}
+          color="text-gold"
+          href="/dashboard/inventory"
         />
       </div>
 
-      {lowStock.length > 0 && (
-        <div class="mt-8">
-          <div class="mb-4 flex items-center gap-2.5">
-            <span class="grid h-7 w-7 place-items-center rounded-lg bg-gold/10 text-gold">
-              <Icon path={Icons.alertTriangle} size={16} />
-            </span>
-            <h2 class="font-display text-base font-semibold text-ink">
-              {t("dashboard.lowStockAlert")}
-            </h2>
-            <span class="inline-flex items-center rounded-full bg-gold/10 px-2.5 py-0.5 text-[11px] font-semibold text-gold">
-              {lowStock.length + outOfStock.length}
-            </span>
-          </div>
-          <div class="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-            {[...lowStock, ...outOfStock].slice(0, 6).map((item) => {
-              const isOut = item.stockQuantity === 0;
-              const color = isOut ? "text-rose-600" : "text-gold";
-              const bg = isOut ? "bg-rose-50" : "bg-gold/10";
-              return (
-                <div class="flex items-center justify-between gap-4 rounded-2xl border border-ink/5 bg-background p-4 shadow-sm transition-all duration-200 hover:shadow-md">
-                  <div class="flex items-center gap-3 min-w-0 flex-1">
-                    <span
-                      class={`relative flex h-9 w-9 shrink-0 items-center justify-center rounded-lg ${bg} ${color}`}
-                    >
-                      <Icon path={Icons.package} size={16} />
-                    </span>
-                    <div class="min-w-0">
-                      <p class="truncate text-sm font-medium text-ink">
-                        {item.name}
-                      </p>
-                      <p class="text-xs text-muted-foreground">
-                        <span class={`font-semibold ${color}`}>
-                          {item.stockQuantity}
-                        </span>
-                        {isOut
-                          ? t("common.outOfStockText")
-                          : t("common.unitsRemaining")}
-                      </p>
-                    </div>
-                  </div>
-                </div>
-              );
-            })}
-          </div>
-        </div>
-      )}
-
-      <div class="mt-8 grid gap-4 sm:grid-cols-2">
+      <div class="mt-6 grid grid-cols-1 gap-3 sm:grid-cols-2">
         <div class="overflow-hidden rounded-2xl border border-ink/5 bg-background shadow-sm">
           <div class="flex items-center justify-between border-b border-ink/5 px-6 py-4">
             <div class="flex items-center gap-3">
@@ -253,7 +262,7 @@ export default function DashboardOverview() {
             </div>
           </div>
           <div class="overflow-x-auto">
-            <table class="w-full text-left text-sm">
+            <table class="w-full text-left text-xs md:text-sm">
               <thead>
                 <tr class="border-b border-ink/5 bg-[#F8F9FB] text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">
                   {tableHead(t("common.slNo"), "w-12 px-4")}
@@ -295,127 +304,66 @@ export default function DashboardOverview() {
         <div class="overflow-hidden rounded-2xl border border-ink/5 bg-background shadow-sm">
           <div class="flex items-center justify-between border-b border-ink/5 px-6 py-4">
             <div class="flex items-center gap-3">
-              <Icon path={Icons.purchase} size={20} />
+              <Icon path={Icons.expenses} size={20} />
               <h2 class="font-display text-base font-semibold text-ink">
-                {t("dashboard.recentPurchases")}
+                {t("expenses.title")}
               </h2>
             </div>
+            <a
+              href="/dashboard/expenses"
+              class="text-xs font-semibold text-green transition hover:text-green/80"
+            >
+              {t("common.add")}
+            </a>
           </div>
           <div class="overflow-x-auto">
-            <table class="w-full text-left text-sm">
+            <table class="w-full text-left text-xs md:text-sm">
               <thead>
                 <tr class="border-b border-ink/5 bg-[#F8F9FB] text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">
                   {tableHead(t("common.slNo"), "w-12 px-4")}
-                  {tableHead(t("common.orderNumber"))}
-                  {tableHead(t("common.status"), "hidden sm:table-cell")}
-                  {tableHead(t("common.amount"))}
+                  {tableHead(t("expenses.description"))}
+                  {tableHead(t("expenses.amount"))}
                   {tableHead(t("common.date"), "hidden md:table-cell")}
                 </tr>
               </thead>
               <tbody>
-                {recentPurchases.map((po, i, arr) => {
-                  const statusColors: Record<string, string> = {
-                    received: "bg-green/10 text-green border-green/15",
-                    pending: "bg-gold/10 text-gold border-gold/20",
-                    cancelled: "bg-rose-50 text-rose-600 border-rose-200",
-                  };
-                  return (
-                    <tr
-                      class={`border-b border-ink/5 transition-colors hover:bg-[#F8F9FB] ${
-                        i === arr.length - 1 ? "border-b-0" : ""
-                      }`}
-                    >
-                      <td class="w-12 px-4 py-4 text-xs text-muted-foreground">
-                        {i + 1}
-                      </td>
-                      <td class="px-6 py-4 font-medium text-ink">
-                        {po.orderNumber}
-                      </td>
-                      <td class="hidden px-6 py-4 sm:table-cell">
-                        <span
-                          class={`inline-block rounded-full border px-2.5 py-0.5 text-[10px] font-semibold ${
-                            statusColors[po.status] || ""
-                          }`}
-                        >
-                          {po.status}
-                        </span>
-                      </td>
-                      <td class="px-6 py-4 font-medium text-ink">
-                        {formatBDT(po.totalCost)}
-                      </td>
-                      <td class="hidden px-6 py-4 text-muted-foreground md:table-cell">
-                        {po.orderedAt}
-                      </td>
-                    </tr>
-                  );
-                })}
+                {recentExpenses.map((ex, i, arr) => (
+                  <tr
+                    class={`border-b border-ink/5 transition-colors hover:bg-[#F8F9FB] ${
+                      i === arr.length - 1 ? "border-b-0" : ""
+                    }`}
+                  >
+                    <td class="w-12 px-4 py-4 text-xs text-muted-foreground">
+                      {i + 1}
+                    </td>
+                    <td class="px-6 py-4 font-medium text-ink">
+                      {ex.description}
+                    </td>
+                    <td class="px-6 py-4 font-medium text-ink">
+                      {formatBDT(ex.amount)}
+                    </td>
+                    <td class="hidden px-6 py-4 text-xs text-muted-foreground md:table-cell">
+                      {ex.date}
+                    </td>
+                  </tr>
+                ))}
               </tbody>
             </table>
           </div>
         </div>
       </div>
 
-      <div class="mt-8 overflow-hidden rounded-2xl border border-ink/5 bg-background shadow-sm">
-        <div class="border-b border-ink/5 px-6 py-4">
-          <h2 class="font-display text-base font-semibold text-ink">
-            {t("dashboard.topSelling")}
-          </h2>
-        </div>
-        <div class="divide-y divide-ink/5">
-          {topSelling.map((p, i) => (
-            <div class="flex items-center justify-between px-6 py-4">
-              <div class="flex items-center gap-4">
-                <span class="grid h-7 w-7 place-items-center rounded-lg bg-[#F8F9FB] text-xs font-bold text-muted-foreground">
-                  {i + 1}
-                </span>
-                <div>
-                  <p class="text-sm font-medium text-ink">{p.name}</p>
-                  <p class="text-xs text-muted-foreground">
-                    {formatNumber(p.stockQuantity)} in stock
-                  </p>
-                </div>
-              </div>
-              <div class="text-right">
-                <p class="text-sm font-semibold text-ink">
-                  {formatBDT(p.sellingPrice)}
-                </p>
-                <p class="text-xs text-green font-medium">
-                  {Math.round(
-                    (p.sellingPrice - p.costPrice) / p.costPrice * 100,
-                  )}% margin
-                </p>
-              </div>
-            </div>
-          ))}
-        </div>
-      </div>
-
-      <div class="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+      <div class="mt-6 grid grid-cols-2 gap-3 sm:grid-cols-3">
         <div class="rounded-2xl border border-ink/5 bg-background p-5 shadow-sm">
           <div class="flex items-center gap-3">
             <span class="grid h-10 w-10 place-items-center rounded-xl bg-green/10 text-green">
-              <Icon path={Icons.package} size={20} />
-            </span>
-            <div>
-              <p class="text-xs text-muted-foreground">
-                {t("inventory.lowStock")}
-              </p>
-              <p class="font-display text-xl font-semibold text-ink">
-                {lowStock.length}
-              </p>
-            </div>
-          </div>
-        </div>
-        <div class="rounded-2xl border border-ink/5 bg-background p-5 shadow-sm">
-          <div class="flex items-center gap-3">
-            <span class="grid h-10 w-10 place-items-center rounded-xl bg-gold/10 text-gold">
-              <Icon path={Icons.trendsUp} size={20} />
+              <Icon path={Icons.sales} size={20} />
             </span>
             <div>
               <p class="text-xs text-muted-foreground">
                 {t("dashboard.monthlySales")}
               </p>
-              <p class="font-display text-xl font-semibold text-ink">
+              <p class="font-display text-sm font-semibold text-ink md:text-xl">
                 {formatBDT(totalRevenue)}
               </p>
             </div>
@@ -424,29 +372,29 @@ export default function DashboardOverview() {
         <div class="rounded-2xl border border-ink/5 bg-background p-5 shadow-sm">
           <div class="flex items-center gap-3">
             <span class="grid h-10 w-10 place-items-center rounded-xl bg-blue-50 text-blue-500">
-              <Icon path={Icons.customers} size={20} />
+              <Icon path={Icons.package} size={20} />
             </span>
             <div>
               <p class="text-xs text-muted-foreground">
-                {t("dashboard.totalCustomers")}
+                {t("dashboard.totalProducts")}
               </p>
-              <p class="font-display text-xl font-semibold text-ink">
-                {totalCustomers}
+              <p class="font-display text-sm font-semibold text-ink md:text-xl">
+                {products.length}
               </p>
             </div>
           </div>
         </div>
         <div class="rounded-2xl border border-ink/5 bg-background p-5 shadow-sm">
           <div class="flex items-center gap-3">
-            <span class="grid h-10 w-10 place-items-center rounded-xl bg-rose-50 text-rose-500">
-              <Icon path={Icons.alertTriangle} size={20} />
+            <span class="grid h-10 w-10 place-items-center rounded-xl bg-purple-50 text-purple-500">
+              <Icon path={Icons.expenses} size={20} />
             </span>
             <div>
               <p class="text-xs text-muted-foreground">
-                {t("inventory.outOfStock")}
+                {t("expenses.totalExpenses")}
               </p>
-              <p class="font-display text-xl font-semibold text-ink">
-                {outOfStock.length}
+              <p class="font-display text-sm font-semibold text-ink md:text-xl">
+                {formatBDT(totalExpenses)}
               </p>
             </div>
           </div>

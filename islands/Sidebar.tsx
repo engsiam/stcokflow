@@ -10,12 +10,13 @@ interface NavItem {
 
 const navItems: NavItem[] = [
   { icon: "dashboard", labelKey: "nav.dashboard", to: "/dashboard" },
-  { icon: "suppliers", labelKey: "nav.suppliers", to: "/dashboard/suppliers" },
-  { icon: "purchase", labelKey: "nav.purchase", to: "/dashboard/purchase" },
   { icon: "products", labelKey: "nav.products", to: "/dashboard/products" },
   { icon: "inventory", labelKey: "nav.inventory", to: "/dashboard/inventory" },
+  { icon: "purchase", labelKey: "nav.purchase", to: "/dashboard/purchase" },
   { icon: "sales", labelKey: "nav.sales", to: "/dashboard/sales" },
   { icon: "customers", labelKey: "nav.customers", to: "/dashboard/customers" },
+  { icon: "suppliers", labelKey: "nav.suppliers", to: "/dashboard/suppliers" },
+  { icon: "expenses", labelKey: "nav.expenses", to: "/dashboard/expenses" },
   { icon: "reports", labelKey: "nav.reports", to: "/dashboard/reports" },
   { icon: "settings", labelKey: "nav.settings", to: "/dashboard/settings" },
 ];
@@ -127,6 +128,37 @@ export function Sidebar({ currentPath }: { currentPath: string }) {
       >
         {sidebarContent}
       </aside>
+
+      <nav class="fixed bottom-0 left-0 right-0 z-50 flex items-center justify-around border-t border-ink/10 bg-background px-2 py-1 shadow-soft lg:hidden">
+        {["dashboard", "products", "inventory", "sales"].map((key) => {
+          const item = navItems.find((n) => n.icon === key)!;
+          const isActive = currentPath === item.to ||
+            (item.to !== "/dashboard" && currentPath.startsWith(item.to));
+          return (
+            <a
+              key={item.to}
+              href={item.to}
+              class={`flex flex-col items-center gap-0.5 rounded-xl px-3 py-1.5 text-[10px] font-medium transition ${
+                isActive ? "text-green" : "text-muted-foreground hover:text-ink"
+              }`}
+            >
+              <Icon
+                path={Icons[item.icon as keyof typeof Icons]}
+                size={18}
+              />
+              {t(item.labelKey)}
+            </a>
+          );
+        })}
+        <button
+          type="button"
+          onClick={() => setMobileOpen(true)}
+          class="flex flex-col items-center gap-0.5 rounded-xl px-3 py-1.5 text-[10px] font-medium text-muted-foreground transition hover:text-ink"
+        >
+          <Icon path={Icons.menu} size={18} />
+          {t("common.more")}
+        </button>
+      </nav>
     </>
   );
 }
