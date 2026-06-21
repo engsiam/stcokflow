@@ -14,7 +14,12 @@ export function setLanguage(lang: Language) {
   _currentLang = lang;
   if (typeof localStorage !== "undefined") {
     localStorage.setItem(STORAGE_KEY, lang);
+    document.cookie = `${STORAGE_KEY}=${lang};path=/;max-age=31536000`;
   }
+}
+
+export function setServerLang(lang: Language) {
+  _currentLang = lang;
 }
 
 export type TranslationMap = Record<string, { bn: string; en: string }>;
@@ -170,6 +175,18 @@ const translations: TranslationMap = {
   "common.date": { bn: "তারিখ", en: "Date" },
   "common.outOfStockText": { bn: " — স্টক শেষ", en: " — out of stock" },
   "common.unitsRemaining": { bn: " ইউনিট বাকি", en: " units remaining" },
+
+  "common.slNo": { bn: "ক্রমিক নং", en: "SL No" },
+  "common.inStock": { bn: "স্টকে আছে", en: "In Stock" },
+  "common.lowStock": { bn: "স্টক সীমিত", en: "Low Stock" },
+  "common.stockValue": { bn: "স্টক মূল্য", en: "Stock Value" },
+  "inventory.stockStatus": { bn: "স্টক অবস্থা", en: "Stock Status" },
+  "inventory.adjustQty": { bn: "পরিমাণ সামঞ্জস্য", en: "Adjust Qty" },
+  "inventory.currentQty": { bn: "বর্তমান পরিমাণ", en: "Current Qty" },
+  "inventory.newQty": { bn: "নতুন পরিমাণ", en: "New Qty" },
+  "inventory.addOne": { bn: "এক যোগ করুন", en: "Add One" },
+  "inventory.removeOne": { bn: "এক কমিয়ে দিন", en: "Remove One" },
+  "inventory.allItems": { bn: "সব আইটেম", en: "All Items" },
 
   "common.addProductShort": { bn: "পণ্য যোগ", en: "Add Product" },
   "common.newPurchase": { bn: "নতুন ক্রয়", en: "New Purchase" },

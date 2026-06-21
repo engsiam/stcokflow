@@ -93,7 +93,7 @@ export default function DashboardOverview() {
           {[
             {
               icon: Icons.products,
-              label: "Add Product",
+              label: t("common.addProductShort"),
               color: "text-green",
               bg: "bg-green/10",
               href: "/dashboard/products",
@@ -256,6 +256,7 @@ export default function DashboardOverview() {
             <table class="w-full text-left text-sm">
               <thead>
                 <tr class="border-b border-ink/5 bg-[#F8F9FB] text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">
+                  {tableHead(t("common.slNo"), "w-12 px-4")}
                   {tableHead(t("common.invoice"))}
                   {tableHead(t("common.customer"), "hidden sm:table-cell")}
                   {tableHead(t("common.amount"))}
@@ -269,6 +270,9 @@ export default function DashboardOverview() {
                       i === arr.length - 1 ? "border-b-0" : ""
                     }`}
                   >
+                    <td class="w-12 px-4 py-4 text-xs text-muted-foreground">
+                      {i + 1}
+                    </td>
                     <td class="px-6 py-4 font-medium text-ink">
                       {sale.invoiceNumber}
                     </td>
@@ -301,6 +305,7 @@ export default function DashboardOverview() {
             <table class="w-full text-left text-sm">
               <thead>
                 <tr class="border-b border-ink/5 bg-[#F8F9FB] text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">
+                  {tableHead(t("common.slNo"), "w-12 px-4")}
                   {tableHead(t("common.orderNumber"))}
                   {tableHead(t("common.status"), "hidden sm:table-cell")}
                   {tableHead(t("common.amount"))}
@@ -320,6 +325,9 @@ export default function DashboardOverview() {
                         i === arr.length - 1 ? "border-b-0" : ""
                       }`}
                     >
+                      <td class="w-12 px-4 py-4 text-xs text-muted-foreground">
+                        {i + 1}
+                      </td>
                       <td class="px-6 py-4 font-medium text-ink">
                         {po.orderNumber}
                       </td>

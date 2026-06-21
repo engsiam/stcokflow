@@ -126,6 +126,7 @@ export default function PurchaseManager() {
           <table class="w-full text-left text-sm">
             <thead>
               <tr class="border-b border-ink/5 bg-[#F8F9FB] text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">
+                <th class="w-12 px-4 py-3.5 font-medium">{t("common.slNo")}</th>
                 <th class="px-6 py-3.5 font-medium">
                   {t("purchase.orderList")}
                 </th>
@@ -136,7 +137,7 @@ export default function PurchaseManager() {
                   {t("purchase.totalCost")}
                 </th>
                 <th class="hidden px-6 py-3.5 font-medium md:table-cell">
-                  {t("common.filter")}
+                  {t("common.date")}
                 </th>
                 <th class="px-6 py-3.5 font-medium">{t("common.actions")}</th>
               </tr>
@@ -148,6 +149,9 @@ export default function PurchaseManager() {
                     i === arr.length - 1 ? "border-b-0" : ""
                   }`}
                 >
+                  <td class="w-12 px-4 py-4 text-xs text-muted-foreground">
+                    {i + 1}
+                  </td>
                   <td class="px-6 py-4 font-medium text-ink">
                     {po.orderNumber}
                   </td>

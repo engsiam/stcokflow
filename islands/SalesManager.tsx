@@ -178,13 +178,14 @@ export default function SalesManager() {
           <table class="w-full text-left text-sm">
             <thead>
               <tr class="border-b border-ink/5 bg-[#F8F9FB] text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">
+                <th class="w-12 px-4 py-3.5 font-medium">{t("common.slNo")}</th>
                 <th class="px-6 py-3.5 font-medium">{t("sales.invoice")}</th>
                 <th class="hidden px-6 py-3.5 font-medium sm:table-cell">
                   {t("customer.title")}
                 </th>
-                <th class="px-6 py-3.5 font-medium">{t("product.title")}</th>
+                <th class="px-6 py-3.5 font-medium">{t("common.amount")}</th>
                 <th class="hidden px-6 py-3.5 font-medium md:table-cell">
-                  {t("common.filter")}
+                  {t("common.date")}
                 </th>
                 <th class="px-6 py-3.5 font-medium">{t("common.actions")}</th>
               </tr>
@@ -196,6 +197,9 @@ export default function SalesManager() {
                     i === arr.length - 1 ? "border-b-0" : ""
                   }`}
                 >
+                  <td class="w-12 px-4 py-4 text-xs text-muted-foreground">
+                    {i + 1}
+                  </td>
                   <td class="px-6 py-4 font-medium text-ink">
                     {s.invoiceNumber}
                   </td>

@@ -95,6 +95,7 @@ export default function CustomersManager() {
           <table class="w-full text-left text-sm">
             <thead>
               <tr class="border-b border-ink/5 bg-[#F8F9FB] text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">
+                <th class="w-12 px-4 py-3.5 font-medium">{t("common.slNo")}</th>
                 <th class="px-6 py-3.5 font-medium">{t("customer.title")}</th>
                 <th class="hidden px-6 py-3.5 font-medium sm:table-cell">
                   {t("customer.totalPurchases")}
@@ -115,6 +116,9 @@ export default function CustomersManager() {
                     i === arr.length - 1 ? "border-b-0" : ""
                   }`}
                 >
+                  <td class="w-12 px-4 py-4 text-xs text-muted-foreground">
+                    {i + 1}
+                  </td>
                   <td class="px-6 py-4">
                     <div class="flex items-center gap-3">
                       <span class="grid h-9 w-9 place-items-center rounded-lg bg-blue-50 text-xs font-bold text-blue-500">

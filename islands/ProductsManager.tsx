@@ -129,6 +129,7 @@ export default function ProductsManager() {
           <table class="w-full text-left text-sm">
             <thead>
               <tr class="border-b border-ink/5 bg-[#F8F9FB] text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">
+                <th class="w-12 px-4 py-3.5 font-medium">{t("common.slNo")}</th>
                 <th class="px-6 py-3.5 font-medium">{t("product.name")}</th>
                 <th class="hidden px-6 py-3.5 font-medium sm:table-cell">
                   {t("product.category")}
@@ -155,6 +156,9 @@ export default function ProductsManager() {
                       i === arr.length - 1 ? "border-b-0" : ""
                     }`}
                   >
+                    <td class="w-12 px-4 py-4 text-xs text-muted-foreground">
+                      {i + 1}
+                    </td>
                     <td class="px-6 py-4">
                       <div class="flex items-center gap-3">
                         <span class="grid h-9 w-9 shrink-0 place-items-center rounded-lg bg-green/10 text-green">
@@ -173,6 +177,16 @@ export default function ProductsManager() {
                       <span class={`font-medium ${stockColor}`}>
                         {p.stockQuantity}
                       </span>
+                      {p.stockQuantity > 0 && p.stockQuantity < 10 && (
+                        <span class="ml-1.5 inline-block rounded-full bg-gold/10 px-2 py-0.5 text-[10px] font-semibold text-gold">
+                          {t("common.lowStock")}
+                        </span>
+                      )}
+                      {p.stockQuantity === 0 && (
+                        <span class="ml-1.5 inline-block rounded-full bg-rose-50 px-2 py-0.5 text-[10px] font-semibold text-rose-600">
+                          {t("inventory.outOfStock")}
+                        </span>
+                      )}
                     </td>
                     <td class="px-6 py-4">
                       <span

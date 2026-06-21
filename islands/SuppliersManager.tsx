@@ -95,6 +95,7 @@ export default function SuppliersManager() {
           <table class="w-full text-left text-sm">
             <thead>
               <tr class="border-b border-ink/5 bg-[#F8F9FB] text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">
+                <th class="w-12 px-4 py-3.5 font-medium">{t("common.slNo")}</th>
                 <th class="px-6 py-3.5 font-medium">{t("supplier.title")}</th>
                 <th class="hidden px-6 py-3.5 font-medium sm:table-cell">
                   {t("supplier.contact")}
@@ -113,6 +114,9 @@ export default function SuppliersManager() {
                     i === arr.length - 1 ? "border-b-0" : ""
                   }`}
                 >
+                  <td class="w-12 px-4 py-4 text-xs text-muted-foreground">
+                    {i + 1}
+                  </td>
                   <td class="px-6 py-4 font-medium text-ink">{s.name}</td>
                   <td class="hidden px-6 py-4 sm:table-cell">
                     <div class="text-xs text-muted-foreground">

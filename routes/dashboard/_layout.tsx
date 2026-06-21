@@ -1,8 +1,10 @@
 import { define } from "../../utils.ts";
 import { Sidebar } from "../../islands/Sidebar.tsx";
 import { ProfileDropdown } from "../../islands/ProfileDropdown.tsx";
+import { setServerLang } from "../../utils/i18n.ts";
 
-export default define.layout(({ Component, url }) => {
+export default define.layout(({ Component, url, state }) => {
+  setServerLang(state.lang);
   return (
     <div class="flex min-h-screen bg-[#F8F9FB]">
       <Sidebar currentPath={url.pathname} />
